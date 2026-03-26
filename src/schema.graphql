@@ -1,0 +1,54 @@
+type User {
+    id: ID!
+    username: String!
+    bioId: Bio
+    profileId: Profile
+}
+
+type Bio {
+    id: ID!
+    bio: String
+    user: User
+}
+
+type Profile {
+    id: ID!
+    avatarUrl: String
+    user: User
+}
+
+type Query {
+    user(id: ID!): User
+    bio(id: ID!): Bio
+    profile(id: ID!): Profile
+    me: User
+    myBio: Bio
+    myProfile: Profile
+    recommendations: [User]
+    connections: [User]
+}
+
+type User {
+    bioId: Bio
+    profileId: Profile
+}
+
+type Bio {
+    user: User
+}
+
+type Profile {
+    user: User
+}
+
+type Mutation {
+    createUser(username: String!): User
+    updateUser(id: ID!, username: String!): User
+    deleteUser(id: ID!): User
+}
+
+type Subscription {
+    userCreated: User
+    userUpdated: User
+    userDeleted: User
+}
