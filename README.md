@@ -1,4 +1,4 @@
-# GrapphQl Realtime API
+# GraphQl Realtime API
 
 This project is an implementation of high-efficient GraphQL API for social platforms that supports working with user profiles,
 recommendations and data updating via real-time subscriptions.
@@ -47,7 +47,8 @@ recommendations and data updating via real-time subscriptions.
 1. **Subscription on creating:**
     
    Write this query in Apollo SandBox for receiving real-time updates of creating new users:
-   ```
+
+   ```grapgql
    subscription OnUserCreated {
      userCreated {
        id
@@ -55,14 +56,15 @@ recommendations and data updating via real-time subscriptions.
        bioId {
          bio
        }
-    }
-  }
-  ```
+     }
+   }
+   ```
 
 2. **Getting recommmendations:**
    
    The query return an optimized list of first 50 users except first current:
-   ```
+
+   ```graphql
    query GetRecommendations {
      recommendations {
        id
@@ -77,7 +79,8 @@ recommendations and data updating via real-time subscriptions.
 3. **Creating new user via mutation:**
     
    Calling this mutation is already displayed in tab with subcriptions:
-   ```
+
+   ```graphql
    mutation CreateNewUser {
      createUser(username: "ivan_new") {
        id
