@@ -68,7 +68,9 @@ const resolvers = {
     createUser: (_: any, { username }: { username: string }): Users => {
       const pattern: RegExp = /^[0-9][a-zA-Z0-9_]{3,20}$/;
       if (!username || !pattern.test(username)) {
-        throw new Error("Invalid username. Use 3-20 characters, letters, numbers or underscores only.");
+        throw new Error(
+          "Invalid username. Use 3-20 characters, letters, numbers or underscores only.",
+        );
       }
 
       const newId: string = String(users.length + 1);
@@ -103,6 +105,12 @@ const resolvers = {
 
     updateUser: (_: any, args: { id: string; username?: string }): Users => {
       const { id, ...data } = args;
+      const pattern: RegExp = /^[0-9][a-zA-Z0-9]{3,20}$/;
+      if (data.username && !pattern.test(data.username)) {
+        throw new Error(
+          "Invalid username. Use 3-20 characters, letters, numbers or underscores only.",
+        );
+      }
       const userIndex: number = users.findIndex((user) => user.id === id);
       if (userIndex > -1) {
         users[userIndex] = { ...users[userIndex], ...data };
@@ -134,6 +142,10 @@ const resolvers = {
     },
 
     updateBio: (_: any, args: { id: string; bio: string }): Bios | null => {
+      const pattern: RegExp = /^[a-zA-Z]+/;
+      if (args.bio && !pattern.test(args.bio)) {
+        throw new Error("Invalid Bio.");
+      }
       const index: number = bios.findIndex((bio) => bio.id === args.id);
       if (index === -1) return null;
       bios[index].bio = args.bio;
@@ -151,6 +163,10 @@ const resolvers = {
       _: any,
       args: { id: string; avatarUrl: string },
     ): Profiles | null => {
+      const pattern: RegExp = /^[a-zA-z]+:\/\/.*$/;
+      if (args.avatarUrl && !pattern.test(args.avatarUrl)) {
+        throw new Error("Invalid URL.");
+      }
       const index: number = profiles.findIndex(
         (profile) => profile.id === args.id,
       );
@@ -292,6 +308,16 @@ app.post("/api/users", (req, res) => {
 app.patch("/api/users/:id", (req, res) => {
   const { id } = req.params;
 
+  const pattern: RegExp = /^[0-9][a-zA-Z0-9_]{3,20}$/;
+  if (req.body.username && !pattern.test(req.body.username)) {
+    return res
+      .status(400)
+      .json({
+        error:
+          "Invalid username. Use 3-20 characters, letters, numbers or underscores only.",
+      });
+  }
+
   const userIndex = users.findIndex((user) => user.id === id);
 
   if (userIndex > -1) {
@@ -307,6 +333,11 @@ app.patch("/api/bios/:id", (req, res) => {
   const { bio: newText }: { bio: string } = req.body;
   const { id }: { id: string } = req.params;
 
+  const pattern: RegExp = /^[a-zA-Z]+/;
+  if (newText && !pattern.test(newText)) {
+    return res.status(400).json({ error: "Invalid Bio." });
+  }
+
   const bio: Bios | undefined = bios.find((b) => b.id === id);
   if (!bio) return res.status(404).json({ error: "Bio not found" });
 
@@ -321,6 +352,11 @@ app.patch("/api/bios/:id", (req, res) => {
 app.patch("/api/profiles/:id", (req, res) => {
   const { avatarUrl: newProfile }: { avatarUrl: string } = req.body;
   const { id }: { id: string } = req.params;
+
+  const pattern: RegExp = /^[a-zA-z]+:\/\/.*$/;
+  if (newProfile && !pattern.test(newProfile)) {
+    return res.status(400).json({ error: "Invalid URL." });
+  }
 
   const profile: Profiles | undefined = profiles.find((p) => p.id === id);
   if (!profile) return res.status(404).json({ error: "Profile not found" });
