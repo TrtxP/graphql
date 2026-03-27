@@ -52,12 +52,11 @@ const resolvers = {
     },
     connections: (): Users[] => {
       return users.length > 1 ? users.slice(0, 100) : [];
-    }
+    },
   },
   User: {
-    bioId: (parent: Users) => bios.find((b) => b.id === parent.bioId),
-    profileId: (parent: Users) =>
-      profiles.find((p) => p.id === parent.profileId),
+    bio: (parent: Users) => bios.find((b) => b.userId === parent.id),
+    profile: (parent: Users) => profiles.find((p) => p.userId === parent.id),
   },
   Bio: {
     user: (parent: Bios) => users.find((u) => u.id === parent.userId),
@@ -67,15 +66,15 @@ const resolvers = {
   },
   Mutation: {
     createUser: (_: any, { username }: { username: string }): Users => {
-      const newId = String(users.length + 1);
-      const bioId = `b${newId}`;
-      const profileId = `p${newId}`;
+      const newId: string = String(users.length + 1);
+      const bioId: string = `b${newId}`;
+      const profileId: string = `p${newId}`;
 
       const newUser: Users = {
         id: newId,
         username,
-        bioId: bioId,
-        profileId: profileId,
+        bio: bioId,
+        profile: profileId,
       };
       if (users.find((user) => user.username === username)) {
         throw new Error("Username already exists");
@@ -116,21 +115,62 @@ const resolvers = {
       const deletedUser: Users = users[userIndex];
       users.splice(userIndex, 1);
 
+      const bioIndex: number = bios.findIndex((bio) => bio.userId === id);
+      bios.splice(bioIndex, 1);
+
+      const profileIndex: number = profiles.findIndex(
+        (profile) => profile.userId === id,
+      );
+      profiles.splice(profileIndex, 1);
+
       pubSub.publish("USER_DELETED", { userDeleted: deletedUser });
 
       return deletedUser;
     },
+
+    updateBio: (_: any, args: { id: string; bio: string }): Bios | null => {
+      const index: number = bios.findIndex((bio) => bio.id === args.id);
+      if (index === -1) return null;
+      bios[index].bio = args.bio;
+
+      const user: Users | undefined = users.find(
+        (user) => user.id === bios[index].userId,
+      );
+      if (user) {
+        pubSub.publish("USER_UPDATED", { userUpdated: user });
+      }
+      return bios[index];
+    },
+
+    updateProfile: (
+      _: any,
+      args: { id: string; avatarUrl: string },
+    ): Profiles | null => {
+      const index: number = profiles.findIndex(
+        (profile) => profile.id === args.id,
+      );
+      if (index === -1) return null;
+      profiles[index].avatarUrl = args.avatarUrl;
+
+      const user: Users | undefined = users.find(
+        (user) => user.id === profiles[index].userId,
+      );
+      if (user) {
+        pubSub.publish("USER_UPDATED", { userUpdated: user });
+      }
+      return profiles[index];
+    },
   },
   Subscription: {
     userCreated: {
-      subscribe: () => pubSub.asyncIterableIterator(["USER_CREATED"])
+      subscribe: () => pubSub.asyncIterableIterator(["USER_CREATED"]),
     },
     userUpdated: {
-      subscribe: () => pubSub.asyncIterableIterator(["USER_UPDATED"])
+      subscribe: () => pubSub.asyncIterableIterator(["USER_UPDATED"]),
     },
     userDeleted: {
-      subscribe: () => pubSub.asyncIterableIterator(["USER_DELETED"])
-    }
+      subscribe: () => pubSub.asyncIterableIterator(["USER_DELETED"]),
+    },
   },
 };
 
@@ -195,15 +235,45 @@ app.get("/api/users/:id", (req, res) => {
   }
 });
 
+app.get("/api/bios/:id", (req, res) => {
+  const { id }: { id: string } = req.params;
+  const bio: Bios | undefined = bios.find((b) => b.id === id);
+  if (!bio) return res.status(404).json({ error: "Bio not found" });
+  res.json(bio);
+});
+
+app.get("/api/profiles/:id", (req, res) => {
+  const { id }: { id: string } = req.params;
+  const profile: Profiles | undefined = profiles.find((p) => p.id === id);
+  if (!profile) return res.status(404).json({ error: "Profile not found" });
+  res.json(profile);
+});
+
 app.post("/api/users", (req, res) => {
+  const { username } = req.body;
+  const newId: string = String(users.length + 1);
+  const bioId: string = `b${newId}`;
+  const profileId: string = `p${newId}`;
+
   const newUser = {
     id: (users.length + 1).toString(),
-    username: req.body.username,
-    bioId: null,
-    profileId: null,
+    username: username,
+    bio: bioId,
+    profile: profileId,
   };
 
   users.push(newUser);
+  bios.push({
+    id: bioId,
+    bio: `New bio for ${username}`,
+    userId: newId,
+  });
+  profiles.push({
+    id: profileId,
+    avatarUrl: "https://default.com/avatar.png",
+    userId: newId,
+  });
+  pubSub.publish("USER_CREATED", { userCreated: newUser });
   res.json(newUser);
 });
 
@@ -214,19 +284,61 @@ app.patch("/api/users/:id", (req, res) => {
 
   if (userIndex > -1) {
     users[userIndex] = { ...users[userIndex], ...req.body };
+    pubSub.publish("USER_UPDATED", { userUpdated: users[userIndex] });
     res.json(users[userIndex]);
   } else {
     res.status(404).json({ error: "User not found" });
   }
 });
 
-app.delete("/api/users/:id", (req, res) => {
-  const { id } = req.params;
+app.patch("/api/bios/:id", (req, res) => {
+  const { bio: newText }: { bio: string } = req.body;
+  const { id }: { id: string } = req.params;
 
-  const userIndex = users.findIndex((user) => user.id === id);
-  if (userIndex > -1) {
-    users.splice(userIndex, 1);
-  }
+  const bio: Bios | undefined = bios.find((b) => b.id === id);
+  if (!bio) return res.status(404).json({ error: "Bio not found" });
+
+  bio.bio = newText;
+
+  const user: Users | undefined = users.find((u) => u.id === bio.userId);
+  if (user) pubSub.publish("USER_UPDATED", { userUpdated: user });
+
+  res.json(bio);
+});
+
+app.patch("/api/profiles/:id", (req, res) => {
+  const { avatarUrl: newProfile }: { avatarUrl: string } = req.body;
+  const { id }: { id: string } = req.params;
+
+  const profile: Profiles | undefined = profiles.find((p) => p.id === id);
+  if (!profile) return res.status(404).json({ error: "Profile not found" });
+
+  profile.avatarUrl = newProfile;
+
+  const user: Users | undefined = users.find((u) => u.id === profile.userId);
+  if (user) pubSub.publish("USER_UPDATED", { userUpdated: user });
+
+  res.json(profile);
+});
+
+app.delete("/api/users/:id", (req, res) => {
+  const { id }: { id: string } = req.params;
+
+  const userIndex: number = users.findIndex((user) => user.id === id);
+  if (userIndex === -1) return res.status(404).json({ error: "User not found" });
+
+  const deletedUser: Users = users[userIndex];
+  users.splice(userIndex, 1);
+
+  const bioIndex: number = bios.findIndex((bio) => bio.userId === id);
+  bios.splice(bioIndex, 1);
+
+  const profileIndex: number = profiles.findIndex(
+    (profile) => profile.userId === id,
+  );
+  profiles.splice(profileIndex, 1);
+
+  pubSub.publish("USER_DELETED", { userDeleted: deletedUser });
 
   res.json({ message: "User deleted successfully" });
 });

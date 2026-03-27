@@ -1,20 +1,20 @@
 type User {
     id: ID!
     username: String!
-    bioId: Bio
-    profileId: Profile
+    bio: Bio
+    profile: Profile
 }
 
 type Bio {
     id: ID!
     bio: String
-    user: User
+    user: User!
 }
 
 type Profile {
     id: ID!
     avatarUrl: String
-    user: User
+    user: User!
 }
 
 type Query {
@@ -28,23 +28,12 @@ type Query {
     connections: [User]
 }
 
-type User {
-    bioId: Bio
-    profileId: Profile
-}
-
-type Bio {
-    user: User
-}
-
-type Profile {
-    user: User
-}
-
 type Mutation {
     createUser(username: String!): User
     updateUser(id: ID!, username: String!): User
     deleteUser(id: ID!): User
+    updateBio(id: ID!, bio: String!): Bio
+    updateProfile(id: ID!, avatarUrl: String!): Profile
 }
 
 type Subscription {

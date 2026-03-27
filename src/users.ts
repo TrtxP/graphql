@@ -1,8 +1,8 @@
 export type Users = {
   id: string;
   username: string;
-  bioId: string | null;
-  profileId: string | null;
+  bio: Bios | string | null;
+  profile: Profiles | string | null;
 };
 
 export type Bios = {
@@ -21,14 +21,14 @@ export let users: Users[] = [
   {
     id: "1",
     username: "alex_dev",
-    bioId: "b1",
-    profileId: "p1",
+    bio: "b1",
+    profile: "p1",
   },
   {
     id: "2",
     username: "john_noe",
-    bioId: "b2",
-    profileId: "p2"
+    bio: "b2",
+    profile: "p2"
   }
 ];
 
