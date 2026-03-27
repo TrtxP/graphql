@@ -66,7 +66,7 @@ const resolvers = {
   },
   Mutation: {
     createUser: (_: any, { username }: { username: string }): Users => {
-      const pattern: RegExp = /^[0-9][a-zA-Z0-9_]{3,20}$/;
+      const pattern: RegExp = /^[a-zA-Z][a-zA-Z0-9_]{3,20}$/;
       if (!username || !pattern.test(username)) {
         throw new Error(
           "Invalid username. Use 3-20 characters, letters, numbers or underscores only.",
@@ -105,7 +105,7 @@ const resolvers = {
 
     updateUser: (_: any, args: { id: string; username?: string }): Users => {
       const { id, ...data } = args;
-      const pattern: RegExp = /^[0-9][a-zA-Z0-9]{3,20}$/;
+      const pattern: RegExp = /^[a-zA-Z][a-zA-Z0-9_]{3,20}$/;
       if (data.username && !pattern.test(data.username)) {
         throw new Error(
           "Invalid username. Use 3-20 characters, letters, numbers or underscores only.",
@@ -269,7 +269,7 @@ app.get("/api/profiles/:id", (req, res) => {
 app.post("/api/users", (req, res) => {
   const { username }: { username: string } = req.body;
 
-  const pattern: RegExp = /^[0-9][a-zA-Z0-9_]{3,20}$/;
+  const pattern: RegExp = /^[a-zA-Z][a-zA-Z0-9_]{3,20}$/;
   if (!username || !pattern.test(username)) {
     return res.status(400).json({
       error:
@@ -308,7 +308,7 @@ app.post("/api/users", (req, res) => {
 app.patch("/api/users/:id", (req, res) => {
   const { id } = req.params;
 
-  const pattern: RegExp = /^[0-9][a-zA-Z0-9_]{3,20}$/;
+  const pattern: RegExp = /^[a-zA-Z][a-zA-Z0-9_]{3,20}$/;
   if (req.body.username && !pattern.test(req.body.username)) {
     return res
       .status(400)
