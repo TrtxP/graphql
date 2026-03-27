@@ -66,6 +66,11 @@ const resolvers = {
   },
   Mutation: {
     createUser: (_: any, { username }: { username: string }): Users => {
+      const pattern: RegExp = /^[0-9][a-zA-Z0-9_]{3,20}$/;
+      if (!username || !pattern.test(username)) {
+        throw new Error("Invalid username. Use 3-20 characters, letters, numbers or underscores only.");
+      }
+
       const newId: string = String(users.length + 1);
       const bioId: string = `b${newId}`;
       const profileId: string = `p${newId}`;
@@ -211,12 +216,8 @@ const server: ApolloServer = new ApolloServer({
 
 await server.start();
 
-app.use(
-  "/graphql",
-  cors<cors.CorsRequest>(),
-  express.json(),
-  expressMiddleware(server),
-);
+app.use(cors());
+app.use(express.json());
 
 app.get("/api/hello", (req, res) => {
   res.json({ message: "This is a message from REST API!" });
@@ -250,7 +251,16 @@ app.get("/api/profiles/:id", (req, res) => {
 });
 
 app.post("/api/users", (req, res) => {
-  const { username } = req.body;
+  const { username }: { username: string } = req.body;
+
+  const pattern: RegExp = /^[0-9][a-zA-Z0-9_]{3,20}$/;
+  if (!username || !pattern.test(username)) {
+    return res.status(400).json({
+      error:
+        "Invalid username. Use 3-20 characters, letters, numbers or underscores only.",
+    });
+  }
+
   const newId: string = String(users.length + 1);
   const bioId: string = `b${newId}`;
   const profileId: string = `p${newId}`;
@@ -261,6 +271,8 @@ app.post("/api/users", (req, res) => {
     bio: bioId,
     profile: profileId,
   };
+  if (users.find((user) => user.username === username))
+    throw new Error("Username already exists");
 
   users.push(newUser);
   bios.push({
@@ -325,7 +337,8 @@ app.delete("/api/users/:id", (req, res) => {
   const { id }: { id: string } = req.params;
 
   const userIndex: number = users.findIndex((user) => user.id === id);
-  if (userIndex === -1) return res.status(404).json({ error: "User not found" });
+  if (userIndex === -1)
+    return res.status(404).json({ error: "User not found" });
 
   const deletedUser: Users = users[userIndex];
   users.splice(userIndex, 1);
@@ -342,6 +355,13 @@ app.delete("/api/users/:id", (req, res) => {
 
   res.json({ message: "User deleted successfully" });
 });
+
+app.use(
+  "/graphql",
+  cors<cors.CorsRequest>(),
+  express.json(),
+  expressMiddleware(server),
+);
 
 await new Promise<void>((resolve) => {
   httpServer.listen({ port: 4000 }, resolve);
