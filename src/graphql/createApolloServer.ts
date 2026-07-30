@@ -4,7 +4,7 @@ import { ApolloServerPluginLandingPageDisabled } from "@apollo/server/plugin/dis
 import { ApolloServerPluginLandingPageLocalDefault } from "@apollo/server/plugin/landingPage/default";
 import http from "http";
 
-import { resolvers } from "./resolvers.js";
+import { GraphQLSchema } from "graphql";
 
 type CreateApolloServerOptions = {
   httpServer: http.Server;
@@ -12,18 +12,17 @@ type CreateApolloServerOptions = {
   serverCleanup: {
     dispose(): void | Promise<void>;
   };
-  typeDefs: string;
+  schema: GraphQLSchema
 };
 
 export function createApolloServer({
   httpServer,
   isDevMode,
   serverCleanup,
-  typeDefs,
+  schema,
 }: CreateApolloServerOptions): ApolloServer {
   return new ApolloServer({
-    typeDefs,
-    resolvers,
+    schema,
     introspection: isDevMode,
     plugins: [
       ApolloServerPluginDrainHttpServer({ httpServer }),

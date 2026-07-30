@@ -12,6 +12,7 @@ import { loadTypeDefs } from "./graphql/loadTypeDefs.js";
 
 const isDevMode = process.argv.includes("-d");
 const app = express();
+// Создаём HTTP-сервер через Node.js, чтобы Express и WebSocket использовали один и тот же порт 4000.
 const httpServer = http.createServer(app);
 const typeDefs = loadTypeDefs();
 const schema = createSchema(typeDefs);
@@ -26,7 +27,7 @@ const server = createApolloServer({
   httpServer,
   isDevMode,
   serverCleanup,
-  typeDefs,
+  schema,
 });
 
 await server.start();
