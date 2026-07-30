@@ -1,0 +1,6 @@
+type Bio {
+  id: ID!
+  bio: String
+  user: User!
+}
+

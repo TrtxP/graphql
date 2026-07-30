@@ -1,0 +1,8 @@
+type Mutation {
+  createUser(username: String!): User
+  updateUser(id: ID!, username: String!): User
+  deleteUser(id: ID!): User
+  updateBio(id: ID!, bio: String!): Bio
+  updateProfile(id: ID!, avatarUrl: String!): Profile
+}
+

@@ -1,0 +1,6 @@
+type Profile {
+  id: ID!
+  avatarUrl: String
+  user: User!
+}
+
