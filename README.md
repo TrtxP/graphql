@@ -1,42 +1,43 @@
-# GraphQl Realtime API
+# GraphQL Realtime API
 
-This project is an implementation of high-efficient GraphQL API for social platforms that supports working with user profiles,
-recommendations and data updating via real-time subscriptions.
+This project is an implementation of a highly efficient GraphQL API for social platforms. It supports user profile management, recommendation queries, and real-time data updates via GraphQL subscriptions.
 
 ---
 
 ## 🚀 Key Features
 
-* **Realtime Updates**: Full user lifesycle support via Subscriptions (`userCreated`,`userUpdated`, `userDeleted`).
-* **Optimized Performance**: Using limited data sampling via pagination (`slicing`) in `recommendations` and `connections` queries for avoiding of API overloading and minimizing of lags.
-* **Nested Data Resolvers**: Efficient handling of nested types (`User` -> `Bio` -> `Profile`) via separated resolver fields.
-* **Environment Security**: Automatic disabling introspection and SandBox in prodaction environment (available only in `dev` mode).
-* **Graceful Shutdown**: Correct termination of WebSocket connections and HTTP server when stopping the process.
+* **Realtime Updates**: Full user lifecycle support via Subscriptions (`userCreated`, `userUpdated`, `userDeleted`).
+* **Optimized Performance**: Limited data sampling via pagination (`slicing`) in `recommendations` and `connections` queries to prevent API overloading and minimize latency.
+* **Nested Data Resolvers**: Efficient handling of nested GraphQL types (`User` -> `Bio` -> `Profile`) via dedicated field resolvers.
+* **Environment Security**: Automatic disabling of introspection and Sandbox in production environments (enabled only in `dev` mode).
+* **Graceful Shutdown**: Proper termination of active WebSocket connections and HTTP server upon process interruption.
 
 ---
 
-## 🛠 Technological Stack
+## 🛠 Tech Stack
 
 * **Runtime**: Node.js
 * **Language**: TypeScript
-* **Server**: Apollo v5 + Express 
+* **Server**: Apollo Server v5 + Express 
 * **Realtime**: `graphql-ws`, `ws`, `graphql-subscriptions`
 * **Dev Tools**: `nodemon`, `ts-node`
 
 ---
 
-## 📥 Installing and launching
+## 📥 Installation & Setup
 
 1. **Install dependencies:**
+   ```bash
+   npm install
    ```
-   npm i
-   ```
-2. **Launching in development mode:**
-   ```
+
+2. **Run in development mode:**
+   ```bash
    npm run dev
    ```
-3. **Lanching in production mode:**
-   ```
+
+3. **Run in production mode:**
+   ```bash
    npm run start
    ```
 
@@ -44,51 +45,51 @@ recommendations and data updating via real-time subscriptions.
 
 ## 🔍 Testing Examples
 
-1. **Subscription on creating:**
-    
-   Write this query in Apollo SandBox for receiving real-time updates of creating new users:
+### 1. Subscription on User Creation
+Subscribe to receive real-time updates whenever a new user is created:
 
-   ```grapgql
-   subscription OnUserCreated {
-     userCreated {
-       id
-       username
-       bioId {
-         bio
-       }
-     }
-   }
-   ```
+```graphql
+subscription OnUserCreated {
+  userCreated {
+    id
+    username
+    bio {
+      id
+      bio
+    }
+  }
+}
+```
 
-2. **Getting recommmendations:**
-   
-   The query return an optimized list of first 50 users except first current:
+### 2. Getting Recommendations
+Query an optimized list of recommended users:
 
-   ```graphql
-   query GetRecommendations {
-     recommendations {
-       id
-       username
-       profileId {
-         avatarUrl
-       }
-     }
-   }
-   ```
+```graphql
+query GetRecommendations {
+  recommendations {
+    id
+    username
+    profile {
+      avatarUrl
+    }
+  }
+}
+```
 
-3. **Creating new user via mutation:**
-    
-   Calling this mutation is already displayed in tab with subcriptions:
+### 3. Creating a New User (Mutation)
+Executing this mutation will instantly push an event payload to any active `OnUserCreated` subscription listeners:
 
-   ```graphql
-   mutation CreateNewUser {
-     createUser(username: "ivan_new") {
-       id
-       username
-     }
-   }
-   ```
+```graphql
+mutation CreateNewUser {
+  createUser(username: "ivan_new") {
+    id
+    username
+    bio {
+      id
+      bio
+    }
+  }
+}
+```
 
-**All queries should be tested yourselves according to query examples from TS of graphql task.**
-
----
+> **Note:** All queries can be tested using Apollo Sandbox, Postman (GraphQL over WebSocket), or Insomnia.
