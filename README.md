@@ -49,7 +49,7 @@ This project is an implementation of a highly efficient GraphQL API for social p
 Subscribe to receive real-time updates whenever a new user is created:
 
 ```graphql
-subscription OnUserCreated {
+subscription UserCreated {
   userCreated {
     id
     username
@@ -93,3 +93,15 @@ mutation CreateNewUser {
 ```
 
 > **Note:** All queries can be tested using Apollo Sandbox, Postman (GraphQL over WebSocket), or Insomnia.
+
+### Using Postman for GraphQL Testing
+
+You can also use the Postman app to test the GraphQL schema and inspect responses directly in the UI.
+
+1. Open Postman and create a new request.
+2. Set the request type to `POST`.
+3. Enter the GraphQL endpoint URL of the running API.
+4. In the request body, choose `GraphQL` mode and paste a query, mutation, or subscription.
+5. Click **Send** to execute the operation and view the returned JSON response in Postman.
+
+This is useful for validating schema structure, checking field resolvers, and visually inspecting real-time results from mutations and subscriptions.
